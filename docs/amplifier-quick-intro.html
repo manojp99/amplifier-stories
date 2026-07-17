@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Amplifier: A Modular AI Agent Framework - Amplifier Stories</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --font-headline: clamp(36px, 8vw, 68px);
+            --font-medium-headline: clamp(24px, 5vw, 46px);
+            --font-subhead: clamp(16px, 3vw, 26px);
+            --font-body: clamp(14px, 2.2vw, 16px);
+            --font-small: clamp(12px, 1.8vw, 14px);
+            --font-tiny: clamp(11px, 1.5vw, 12px);
+            --font-code: clamp(12px, 2vw, 15px);
+            --padding-slide: clamp(56px, 9vw, 110px) clamp(20px, 5vw, 80px) clamp(90px, 12vw, 110px);
+            --gap-grid: clamp(14px, 2.6vw, 28px);
+            --radius-card: clamp(12px, 2vw, 16px);
+
+            --color-accent: #64D2FF;
+            --color-accent-dim: rgba(100, 210, 255, 0.16);
+            --color-accent-line: rgba(100, 210, 255, 0.4);
+
+            --surface-1: rgba(255,255,255,0.06);
+            --surface-2: rgba(255,255,255,0.10);
+            --surface-3: rgba(255,255,255,0.15);
+            --border-subtle: rgba(255,255,255,0.12);
+            --border-visible: rgba(255,255,255,0.20);
+
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255,255,255,0.7);
+            --text-tertiary: rgba(255,255,255,0.55);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+            overscroll-behavior: none;
+        }
+
+        .slide {
+            display: none;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: var(--padding-slide);
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .slide.active { display: flex; }
+
+        .center { text-align: center; align-items: center; justify-content: center; }
+
+        .headline {
+            font-size: var(--font-headline);
+            font-weight: 700;
+            letter-spacing: clamp(-1px, -0.03em, -2px);
+            line-height: 1.1;
+            margin-bottom: clamp(14px, 2.5vw, 22px);
+        }
+
+        .medium-headline {
+            font-size: var(--font-medium-headline);
+            font-weight: 600;
+            letter-spacing: -1px;
+            line-height: 1.2;
+            margin-bottom: clamp(14px, 2.5vw, 22px);
+        }
+
+        .subhead {
+            font-size: var(--font-subhead);
+            font-weight: 400;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .section-label {
+            font-size: var(--font-small);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--color-accent);
+            margin-bottom: clamp(12px, 2vw, 16px);
+        }
+
+        .max-w { max-width: 780px; }
+        .mt-sm { margin-top: clamp(10px, 1.8vw, 14px); }
+        .mt-md { margin-top: clamp(18px, 3vw, 26px); }
+        .mt-lg { margin-top: clamp(28px, 4.5vw, 40px); }
+        .mt-xl { margin-top: clamp(40px, 7vw, 64px); }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: var(--font-tiny);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #30D158;
+            background: rgba(48, 209, 88, 0.12);
+            border: 1px solid rgba(48, 209, 88, 0.35);
+            border-radius: 999px;
+            padding: 6px 14px;
+        }
+        .status-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: #30D158;
+            flex-shrink: 0;
+        }
+
+        /* Grids */
+        .thirds {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+            gap: var(--gap-grid);
+            margin-top: clamp(20px, 3.5vw, 32px);
+        }
+        .halves {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+            gap: var(--gap-grid);
+            margin-top: clamp(20px, 3.5vw, 32px);
+        }
+        .six-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+            gap: var(--gap-grid);
+            margin-top: clamp(20px, 3.5vw, 32px);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface-1);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-card);
+            padding: clamp(18px, 3.5vw, 28px);
+        }
+        .card-elevated {
+            background: var(--surface-2);
+            border: 1px solid var(--border-visible);
+            border-radius: var(--radius-card);
+            padding: clamp(18px, 3.5vw, 28px);
+        }
+        .card-icon-row {
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 2vw, 14px);
+            margin-bottom: clamp(10px, 1.8vw, 14px);
+        }
+        .card-title {
+            font-size: clamp(16px, 2.6vw, 19px);
+            font-weight: 600;
+            color: var(--color-accent);
+        }
+        .card-text {
+            font-size: var(--font-body);
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .card-tag {
+            display: inline-block;
+            font-size: var(--font-tiny);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-tertiary);
+            margin-bottom: 6px;
+        }
+
+        /* Icons */
+        .icon-card { width: clamp(26px, 4.5vw, 38px); height: clamp(26px, 4.5vw, 38px); color: var(--color-accent); flex-shrink: 0; }
+        .icon-feature { width: clamp(30px, 5.5vw, 48px); height: clamp(30px, 5.5vw, 48px); color: var(--color-accent); flex-shrink: 0; }
+        .icon-hero { width: clamp(44px, 9vw, 72px); height: clamp(44px, 9vw, 72px); color: var(--color-accent); flex-shrink: 0; }
+        .icon-mono { color: var(--text-secondary); }
+
+        /* Feature list */
+        .feature-list { list-style: none; margin-top: clamp(14px, 2.5vw, 22px); }
+        .feature-list li {
+            font-size: clamp(15px, 2.6vw, 20px);
+            padding: clamp(10px, 1.8vw, 14px) 0;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: clamp(12px, 2vw, 16px);
+        }
+        .feature-list li:last-child { border-bottom: none; }
+        .check { color: var(--color-accent); font-size: clamp(18px, 2.6vw, 22px); flex-shrink: 0; }
+
+        /* Highlight box */
+        .highlight-box {
+            background: var(--color-accent-dim);
+            border: 1px solid var(--color-accent-line);
+            border-radius: var(--radius-card);
+            padding: clamp(16px, 3vw, 24px) clamp(20px, 4vw, 30px);
+            margin: clamp(16px, 3vw, 22px) 0;
+            font-size: var(--font-body);
+            line-height: 1.55;
+            color: var(--text-primary);
+        }
+
+        /* Code block */
+        .code-block {
+            background: var(--surface-1);
+            border: 1px solid var(--border-subtle);
+            border-radius: clamp(8px, 1.5vw, 12px);
+            padding: clamp(14px, 3vw, 22px);
+            font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+            font-size: var(--font-code);
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.6;
+            color: #98D4A0;
+            margin: clamp(12px, 2vw, 18px) 0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .code-comment { color: rgba(255,255,255,0.4); }
+
+        /* Generic diagrams (arrow-connected boxes, matches repo convention) */
+        .diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(10px, 1.6vw, 14px);
+            margin: clamp(20px, 3.5vw, 32px) 0;
+        }
+        .diagram-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            justify-content: center;
+            gap: clamp(10px, 2vw, 20px);
+        }
+        .diagram-box {
+            background: var(--surface-1);
+            border: 1px solid var(--border-visible);
+            border-radius: var(--radius-card);
+            padding: clamp(14px, 2.6vw, 20px) clamp(18px, 3.5vw, 28px);
+            text-align: center;
+            min-width: clamp(130px, 22vw, 170px);
+        }
+        .diagram-box.highlight {
+            background: var(--color-accent-dim);
+            border-color: var(--color-accent-line);
+        }
+        .diagram-box.wide { min-width: clamp(220px, 70vw, 640px); width: 100%; max-width: 640px; }
+        .diagram-box-content { font-size: clamp(15px, 2.6vw, 19px); font-weight: 600; }
+        .diagram-box-sub { font-size: var(--font-tiny); color: var(--text-tertiary); margin-top: 4px; }
+        .diagram-arrow { font-size: clamp(20px, 3.5vw, 28px); color: var(--text-tertiary); line-height: 1; }
+        .diagram-arrow-label { font-size: var(--font-tiny); color: var(--text-tertiary); }
+
+        /* Module chip row */
+        .module-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: clamp(8px, 1.6vw, 12px);
+            margin-top: clamp(8px, 1.5vw, 12px);
+        }
+        .module-chip {
+            background: var(--surface-2);
+            border: 1px solid var(--border-visible);
+            border-radius: 999px;
+            padding: clamp(6px, 1.2vw, 9px) clamp(14px, 2.4vw, 18px);
+            font-size: clamp(12px, 2vw, 14px);
+            font-weight: 600;
+        }
+        .module-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+            gap: clamp(6px, 1.2vw, 10px);
+            margin-top: clamp(12px, 2vw, 16px);
+            font-size: var(--font-tiny);
+            color: var(--text-tertiary);
+            max-width: 900px;
+        }
+
+        /* Bundle grid */
+        .bundle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+            gap: var(--gap-grid);
+            margin-top: clamp(20px, 3.5vw, 30px);
+        }
+        .bundle-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border-visible);
+            border-top: 3px solid var(--bundle-color, var(--color-accent));
+            border-radius: var(--radius-card);
+            padding: clamp(16px, 3vw, 22px);
+        }
+        .bundle-category {
+            font-size: var(--font-tiny);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--bundle-color, var(--color-accent));
+            margin-bottom: 6px;
+        }
+        .bundle-name { font-size: clamp(16px, 2.6vw, 19px); font-weight: 700; margin-bottom: 6px; }
+        .bundle-pitch { font-size: var(--font-body); color: var(--text-secondary); line-height: 1.5; }
+
+        /* Checkpoint pill */
+        .checkpoint-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface-2);
+            border: 1px solid var(--border-visible);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: var(--font-tiny);
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+        .checkpoint-pill svg { width: 14px; height: 14px; color: var(--color-accent); }
+
+        /* Nav / counter / notes (shared) */
+        .nav {
+            position: fixed;
+            bottom: clamp(20px, 4vw, 30px);
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: clamp(6px, 1vw, 8px);
+            z-index: 100;
+            padding: 8px;
+        }
+        .nav-dot {
+            width: clamp(10px, 2vw, 8px);
+            height: clamp(10px, 2vw, 8px);
+            min-width: 10px; min-height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .nav-dot.active {
+            background: var(--color-accent);
+            width: clamp(20px, 3vw, 24px);
+            border-radius: 4px;
+        }
+        .slide-counter {
+            position: fixed;
+            bottom: clamp(20px, 4vw, 30px);
+            right: clamp(20px, 4vw, 40px);
+            font-size: var(--font-small);
+            color: rgba(255,255,255,0.4);
+            z-index: 100;
+        }
+        .small-text { font-size: var(--font-small); color: var(--text-tertiary); margin-top: clamp(10px, 1.8vw, 14px); }
+
+        .notes-hint {
+            position: fixed;
+            top: clamp(14px, 2.5vw, 20px);
+            right: clamp(14px, 2.5vw, 20px);
+            font-size: var(--font-tiny);
+            color: rgba(255,255,255,0.25);
+            z-index: 100;
+        }
+        .notes-panel {
+            position: fixed;
+            left: 0; right: 0; bottom: 0;
+            max-height: 40vh;
+            overflow-y: auto;
+            background: rgba(10,10,14,0.96);
+            border-top: 1px solid var(--border-visible);
+            padding: clamp(16px, 3vw, 28px) clamp(20px, 5vw, 80px);
+            font-size: var(--font-body);
+            color: var(--text-secondary);
+            line-height: 1.6;
+            z-index: 200;
+            display: none;
+        }
+        .notes-panel.visible { display: block; }
+        .notes-panel .notes-label {
+            font-size: var(--font-tiny);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--color-accent);
+            margin-bottom: 6px;
+        }
+
+        .more-stories {
+            position: fixed;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: rgba(255,255,255,0.3);
+            text-decoration: none;
+            z-index: 100;
+        }
+        .more-stories:hover { color: rgba(255,255,255,0.5); }
+
+        /* Slide 2: black box vs modular */
+        .contrast-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+            gap: var(--gap-grid);
+            margin-top: clamp(20px, 3.5vw, 30px);
+            align-items: stretch;
+        }
+        .contrast-panel {
+            border-radius: var(--radius-card);
+            padding: clamp(20px, 3.5vw, 30px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: clamp(12px, 2vw, 18px);
+        }
+        .contrast-panel.closed {
+            background: rgba(255,255,255,0.03);
+            border: 1px dashed var(--border-visible);
+        }
+        .contrast-panel.open {
+            background: var(--color-accent-dim);
+            border: 1px solid var(--color-accent-line);
+        }
+        .contrast-label { font-size: var(--font-small); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; }
+        .contrast-panel.closed .contrast-label { color: #8E8E93; }
+        .contrast-panel.open .contrast-label { color: var(--color-accent); }
+        .black-box {
+            width: clamp(90px, 20vw, 130px);
+            height: clamp(90px, 20vw, 130px);
+            background: #1c1c1e;
+            border: 2px solid #3a3a3c;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .black-box span { font-size: clamp(28px, 6vw, 40px); color: #636366; }
+        .brick-grid {
+            display: grid;
+            grid-template-columns: repeat(3, clamp(34px, 7vw, 46px));
+            grid-template-rows: repeat(2, clamp(28px, 5.6vw, 38px));
+            gap: 6px;
+        }
+        .brick {
+            background: var(--surface-2);
+            border: 1px solid var(--color-accent-line);
+            border-radius: 6px;
+        }
+        .brick:nth-child(1) { background: rgba(100,210,255,0.28); }
+        .brick:nth-child(4) { background: rgba(100,210,255,0.28); }
+        .contrast-panel .card-text { font-size: var(--font-small); }
+
+        /* Branch mini diagram */
+        .branch-mini { width: clamp(64px, 12vw, 88px); height: clamp(34px, 6.5vw, 48px); color: var(--color-accent); flex-shrink: 0; }
+
+        /* Slide 10: Resources */
+        .resource-columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+            gap: var(--gap-grid);
+            margin-top: clamp(20px, 3.5vw, 30px);
+            align-items: start;
+        }
+        .resource-column-header {
+            font-size: var(--font-tiny);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--color-accent);
+            padding-bottom: clamp(8px, 1.5vw, 12px);
+            margin-bottom: clamp(10px, 2vw, 14px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .resource-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(8px, 1.5vw, 12px);
+        }
+        .resource-card {
+            display: flex;
+            align-items: flex-start;
+            gap: clamp(8px, 1.6vw, 12px);
+            background: var(--surface-1);
+            border: 1px solid var(--border-subtle);
+            border-radius: clamp(8px, 1.5vw, 12px);
+            padding: clamp(10px, 2vw, 14px) clamp(12px, 2.2vw, 16px);
+            text-decoration: none;
+            color: inherit;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+        .resource-card:hover, .resource-card:focus-visible {
+            background: var(--surface-2);
+            border-color: var(--color-accent-line);
+            transform: translateY(-1px);
+        }
+        .icon-resource {
+            width: clamp(16px, 2.6vw, 20px);
+            height: clamp(16px, 2.6vw, 20px);
+            color: var(--color-accent);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .resource-repo {
+            font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+            font-size: clamp(12.5px, 2vw, 14.5px);
+            font-weight: 600;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+        .resource-desc {
+            font-size: var(--font-tiny);
+            color: var(--text-secondary);
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        @media (hover: none) {
+            .nav-dot { min-width: 14px; min-height: 14px; }
+        }
+        @media (max-width: 600px) {
+            .diagram-arrow-label { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .slide, .slide * { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Icon sprite -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="icon-plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 01-6 6 6 6 0 01-6-6V8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 17v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+        <symbol id="icon-puzzle" viewBox="0 0 24 24"><path d="M5 4h5v2.2a1.8 1.8 0 103.6 0V4h5a1 1 0 011 1v5h-2.2a1.8 1.8 0 100 3.6H19.6V19a1 1 0 01-1 1h-5v-2.2a1.8 1.8 0 10-3.6 0V20H5a1 1 0 01-1-1v-5h2.2a1.8 1.8 0 100-3.6H4V5a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+        <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+        <symbol id="icon-flow" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="13" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="19" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.8 8l3.4 3M14.4 15l3 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+        <symbol id="icon-branch" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="18" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="11" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 8.3V18M6 8.3a5.7 5.7 0 005.7 5.7H16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+        <symbol id="icon-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14.8 9.2l-1.8 5.6-5.6 1.8 1.8-5.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+        <symbol id="icon-wrench" viewBox="0 0 24 24"><path d="M14.2 6.2a4 4 0 00-5 5L4 16.4 7.6 20l5.2-5.2a4 4 0 005-5l-2.6 2.6-2.2-.4-.4-2.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.5 19.5l-4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+        <symbol id="icon-bug" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8V5M9.2 6.3L7.5 4.5M14.8 6.3l1.7-1.8M4.5 13.5h3M16.5 13.5h3M6.5 17.7l-2 2M17.5 17.7l2 2M9 10.5h6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+        <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2.5l7.5 3.5v5.4c0 4.6-3.2 7.9-7.5 9.6-4.3-1.7-7.5-5-7.5-9.6V6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.6 12.2l2.3 2.3 4.2-4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="icon-flask" viewBox="0 0 24 24"><path d="M9.5 2.5h5M10.2 2.5v6.3L5 18.3a2 2 0 001.8 2.9h10.4a2 2 0 001.8-2.9l-5.2-9.5V2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.3 15h9.4" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+        <symbol id="icon-network" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="19" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="19" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.7 7.6L11 17M17.3 7.6L13 17" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+        <symbol id="icon-lightning" viewBox="0 0 24 24"><path d="M13 2.5L4.5 14h6l-1 7.5 9-13.5h-6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+        <symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M4 6h8M16 6h4M4 12h3M11 12h9M4 18h13M21 18h-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="13" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+        <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+        <symbol id="icon-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c2.6 2.5 4 5.7 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.7-4-9s1.4-6.5 4-9z" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+        <symbol id="icon-checkpoint" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 3v6h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+        <symbol id="icon-rocket" viewBox="0 0 24 24"><path d="M12 2.5c3 1.8 5 5 5 9 0 2-1 4-2 5l-1 4-2-2.5-2 2.5-1-4c-1-1-2-3-2-5 0-4 2-7.2 5-9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="10.5" r="1.6" fill="currentColor"/></symbol>
+        <symbol id="icon-box" viewBox="0 0 24 24"><path d="M12 2.5l8 4.2v10.6l-8 4.2-8-4.2V6.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 6.7l8 4.2 8-4.2M12 10.9v10.6" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+        <symbol id="icon-github" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+    </defs>
+    </svg>
+
+    <!-- Slide 1: Title -->
+    <div class="slide active center" data-notes="Welcome the room. This is a quick intro for people who've never used Amplifier. The goal isn't to teach every feature — it's to answer one question by the end: what makes this actually different from the AI tools you already use? Mention up front: press the right arrow or spacebar to advance, left arrow to go back, N for speaker notes.">
+        <div class="status-badge"><span class="status-dot"></span>Active &middot; microsoft/amplifier</div>
+        <h1 class="headline mt-md">Amplifier</h1>
+        <p class="subhead max-w">A modular AI agent framework.<br>Provider-agnostic. Fully extensible. Completely observable.</p>
+        <div class="small-text mt-xl">Quick Intro &middot; Press N for speaker notes</div>
+    </div>
+
+    <!-- Slide 2: The Problem -->
+    <div class="slide" data-notes="Set up the pain before the pitch. Most people in the room have used Copilot, ChatGPT, or a similar AI coding assistant — all closed systems. Point at the left panel: one opaque block, you can't see inside, can't swap what powers it, can't add to it. Point at the right panel: same capability, but built from visible, separable pieces you can inspect, swap, and recombine. That's the shift Amplifier makes. ~2 minutes.">
+        <div class="section-label">The Problem</div>
+        <h2 class="headline">Most AI tools are black boxes</h2>
+        <div class="contrast-row">
+            <div class="contrast-panel closed">
+                <div class="contrast-label">Typical AI Tool</div>
+                <div class="black-box"><span>&#9632;</span></div>
+                <div class="card-text">One vendor. One model. No visibility into what happens between your prompt and the result.</div>
+            </div>
+            <div class="contrast-panel open">
+                <div class="contrast-label">Amplifier</div>
+                <div class="brick-grid">
+                    <div class="brick"></div><div class="brick"></div><div class="brick"></div>
+                    <div class="brick"></div><div class="brick"></div><div class="brick"></div>
+                </div>
+                <div class="card-text">Separable pieces: providers, tools, hooks, bundles. Inspect any piece. Swap any piece. Add your own.</div>
+            </div>
+        </div>
+        <div class="thirds mt-md">
+            <div class="card">
+                <div class="card-title">Vendor Lock-In</div>
+                <div class="card-text">Locked to one AI provider. Can't switch. Can't compare. No leverage.</div>
+            </div>
+            <div class="card">
+                <div class="card-title">No Customization</div>
+                <div class="card-text">The tool does what it does. No way to add capabilities. No extensibility.</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Zero Visibility</div>
+                <div class="card-text">What's happening? Why did it fail? You can't see. You can't debug.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: What Amplifier Is -->
+    <div class="slide" data-notes="Introduce the architecture at a high level before drilling into specifics. Read the stack bottom-up: a tiny kernel (~2,600 lines) provides mechanism, not policy — it doesn't decide what the AI can do, it just provides the plumbing. Providers/Tools/Hooks plug into that kernel. Bundles compose those pieces into a usable configuration. Applications sit on top. Emphasize '~2,600 lines' — small enough to actually read and understand, unlike most frameworks. ~2 minutes.">
+        <div class="section-label">The Solution</div>
+        <h2 class="medium-headline">Layered, not monolithic</h2>
+        <p class="card-text max-w">Amplifier separates the tiny, stable core from everything else. Features live at the edges, not baked into the center — so the core rarely needs to change.</p>
+        <div class="diagram">
+            <div class="diagram-box wide"><div class="diagram-box-content">Applications</div><div class="diagram-box-sub">what you build with Amplifier</div></div>
+            <div class="diagram-arrow">&darr;</div>
+            <div class="diagram-box wide"><div class="diagram-box-content">Bundles</div><div class="diagram-box-sub">composition &mdash; markdown + YAML, no code</div></div>
+            <div class="diagram-arrow">&darr;</div>
+            <div class="diagram-row">
+                <div class="diagram-box"><div class="diagram-box-content">Providers</div></div>
+                <div class="diagram-box"><div class="diagram-box-content">Tools</div></div>
+                <div class="diagram-box"><div class="diagram-box-content">Hooks</div></div>
+            </div>
+            <div class="diagram-arrow">&darr;</div>
+            <div class="diagram-box highlight wide"><div class="diagram-box-content">Kernel &mdash; ~2,600 lines</div><div class="diagram-box-sub">mechanism, not policy</div></div>
+        </div>
+    </div>
+
+    <!-- Slide 4: What Makes It Different -->
+    <div class="slide" data-notes="This is the payoff slide for the title question 'what makes it unique'. Walk through each card. On Multi-Agent, point at the tiny branch diagram — session forking means a conversation can branch like a git repo: explore an alternate approach in a fork, and if it doesn't pan out, the original thread is untouched. That's structurally different from the single linear thread every chat-based tool gives you. ~3 minutes.">
+        <div class="section-label">What Makes It Different</div>
+        <h2 class="medium-headline">Five things you won't find bundled together elsewhere</h2>
+        <div class="thirds">
+            <div class="card">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-plug"/></svg><div class="card-title">Provider-Agnostic</div></div>
+                <div class="card-text">Switch between Anthropic, OpenAI, Azure, Ollama, and more. Not locked to one vendor.</div>
+            </div>
+            <div class="card">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-puzzle"/></svg><div class="card-title">Module System</div></div>
+                <div class="card-text">Five module types &mdash; Provider, Tool, Orchestrator, Context, Hook. Build what you need.</div>
+            </div>
+            <div class="card">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-eye"/></svg><div class="card-title">Event Observability</div></div>
+                <div class="card-text">Every action emits an event. Full visibility into what happened and why. Debug with confidence.</div>
+            </div>
+            <div class="card">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-flow"/></svg><div class="card-title">Recipe Workflows</div></div>
+                <div class="card-text">Declarative multi-step automation. Approval gates. Resumability. Repeatable execution.</div>
+            </div>
+            <div class="card">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-branch"/></svg><div class="card-title">Multi-Agent &amp; Forkable</div></div>
+                <div class="card-text">Session forking branches a conversation like git. Sub-agents run with specialized context.</div>
+                <svg class="branch-mini mt-sm" viewBox="0 0 100 50" aria-hidden="true">
+                    <path d="M5 25 H40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="40" cy="25" r="4" fill="currentColor"/>
+                    <path d="M40 25 C 55 25, 55 8, 75 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M40 25 C 55 25, 55 42, 75 42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="78" cy="8" r="3" fill="currentColor"/>
+                    <circle cx="78" cy="42" r="3" fill="currentColor" opacity="0.6"/>
+                </svg>
+            </div>
+            <div class="card">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-box"/></svg><div class="card-title">Composable</div></div>
+                <div class="card-text">Bundles compose capabilities. Mix and match. Build custom configurations without code.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: The Composition Model -->
+    <div class="slide" data-notes="This is the mechanics slide — how the pieces actually snap together. Define terms as you go: a bundle is a configuration package (markdown + YAML, not code) that combines modules, context files, and agent definitions into something reusable and shareable. An agent is a specialized persona built on the same file format, spawned as a child session via the task tool. The test for 'is this a good bundle': if it has Python code implementing capabilities, it should be a module instead; if it's YAML/markdown composing existing capabilities, it's a bundle. ~4 minutes.">
+        <div class="section-label">Composition Model</div>
+        <h2 class="medium-headline">Kernel &rarr; Modules &rarr; Bundles &rarr; Agents</h2>
+        <div class="diagram">
+            <div class="diagram-box highlight wide">
+                <div class="diagram-box-content">Kernel</div>
+                <div class="diagram-box-sub">stable core &mdash; provides mechanism, not policy</div>
+            </div>
+            <div class="diagram-arrow">&darr; <span class="diagram-arrow-label">implements against</span></div>
+            <div class="diagram-box wide">
+                <div class="diagram-box-content">Modules</div>
+                <div class="module-chip-row">
+                    <span class="module-chip">Provider</span>
+                    <span class="module-chip">Tool</span>
+                    <span class="module-chip">Orchestrator</span>
+                    <span class="module-chip">Context</span>
+                    <span class="module-chip">Hook</span>
+                </div>
+            </div>
+            <div class="diagram-arrow">&darr; <span class="diagram-arrow-label">composed by</span></div>
+            <div class="diagram-box wide">
+                <div class="diagram-box-content">Bundles</div>
+                <div class="diagram-box-sub">markdown + YAML &mdash; composition, not code</div>
+            </div>
+            <div class="diagram-arrow">&darr; <span class="diagram-arrow-label">defines personas as</span></div>
+            <div class="diagram-box wide">
+                <div class="diagram-box-content">Agents</div>
+                <div class="diagram-box-sub">same file format &mdash; spawned via the task tool</div>
+            </div>
+        </div>
+        <div class="highlight-box">
+            <strong>The thin-bundle test:</strong> implements capabilities in Python &rarr; it's a module. Composes capabilities in YAML/markdown &rarr; it's a bundle.
+        </div>
+    </div>
+
+    <!-- Slide 6: Meet the Foundation Agents -->
+    <div class="slide" data-notes="Foundation is the bundle almost everyone starts with — this is what you get out of the box, before adding anything of your own. Each of these six agents is a specialist with a narrow, well-defined job. zen-architect plans before code gets written; modular-builder implements from a complete spec and refuses to guess; explorer does reconnaissance; bug-hunter debugs systematically; git-ops handles git/GitHub safely; security-guardian reviews for vulnerabilities before things ship. ~3 minutes.">
+        <div class="section-label">Out of the Box</div>
+        <h2 class="medium-headline">Meet the foundation agents</h2>
+        <div class="six-grid">
+            <div class="card-elevated">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-compass"/></svg><div class="card-title">zen-architect</div></div>
+                <div class="card-text">Analysis-first development. Design before implementation. Reviews code quality.</div>
+            </div>
+            <div class="card-elevated">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-wrench"/></svg><div class="card-title">modular-builder</div></div>
+                <div class="card-text">Implementation specialist. Requires complete specs. Won't guess or under-specify.</div>
+            </div>
+            <div class="card-elevated">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-search"/></svg><div class="card-title">explorer</div></div>
+                <div class="card-text">Deep reconnaissance. Surveys codebases, documentation, and content systematically.</div>
+            </div>
+            <div class="card-elevated">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-bug"/></svg><div class="card-title">bug-hunter</div></div>
+                <div class="card-text">Systematic debugging. Hypothesis-driven. Finds and fixes issues methodically.</div>
+            </div>
+            <div class="card-elevated">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-branch"/></svg><div class="card-title">git-ops</div></div>
+                <div class="card-text">Git and GitHub operations. Safety protocols. Quality commit messages.</div>
+            </div>
+            <div class="card-elevated">
+                <div class="card-icon-row"><svg class="icon-card"><use href="#icon-shield"/></svg><div class="card-title">security-guardian</div></div>
+                <div class="card-text">Security reviews and vulnerability assessments. Pre-deployment checks.</div>
+            </div>
+        </div>
+        <div class="small-text">Included in the <code>foundation</code> bundle &mdash; the standard starting point for new projects.</div>
+    </div>
+
+    <!-- Slide 7: Recipes -->
+    <div class="slide" data-notes="Recipes are how you turn a manual multi-step process into something repeatable. Walk the flow diagram: research agent hands off to a design agent, which hits an approval gate — a human reviews before anything risky happens — then deploy runs. Point at the checkpoint pill: every completed step is saved automatically, so if the recipe is interrupted (laptop closes, meeting happens), you resume exactly where you left off, with all prior context intact. Briefly show the YAML so it's concrete, not abstract. ~4 minutes.">
+        <div class="section-label">Declarative Workflows</div>
+        <h2 class="medium-headline">Recipes: multi-step automation with checkpoints</h2>
+        <div class="diagram">
+            <div class="diagram-row">
+                <div class="diagram-box"><div class="diagram-box-content">Research</div></div>
+                <div class="diagram-arrow">&rarr;</div>
+                <div class="diagram-box"><div class="diagram-box-content">Design</div></div>
+                <div class="diagram-arrow">&rarr;</div>
+                <div class="diagram-box highlight">
+                    <div class="diagram-box-content">&#9208; Approval Gate</div>
+                    <div class="checkpoint-pill"><svg><use href="#icon-checkpoint"/></svg>checkpoint saved</div>
+                </div>
+                <div class="diagram-arrow">&rarr; <span class="diagram-arrow-label">approved</span></div>
+                <div class="diagram-box"><div class="diagram-box-content">Deploy</div></div>
+            </div>
+        </div>
+        <div class="code-block">steps:
+  - id: analyze
+    agent: foundation:explorer
+    output: analysis
+  - id: review
+    agent: foundation:zen-architect
+    prompt: "Review: {{analysis}}"
+
+<span class="code-comment"># staged mode adds the approval gate</span>
+stages:
+  - name: review
+    approval: { required: true }</div>
+    </div>
+
+    <!-- Slide 8: Bundle Ecosystem -->
+    <div class="slide" data-notes="This slide answers 'what do I get from the community, not just from the core team'. These six span six different categories on purpose, so people see the breadth without getting overwhelmed by a full catalog. Reality Check closes the gap between passing tests and working in production. Context Intelligence turns every session into queryable forensic data. Superpowers imports a well-known TDD methodology rather than reinventing it. Modes flips behavior per-session with a slash command. Systems Design structures architecture exploration. Digital Twin Universe spins up isolated environments for realistic end-to-end testing. ~4 minutes.">
+        <div class="section-label">Community Ecosystem</div>
+        <h2 class="medium-headline">Bundles are how the community ships expertise</h2>
+        <p class="card-text">A sampler across categories &mdash; dozens more available.</p>
+        <div class="bundle-grid">
+            <div class="bundle-card" style="--bundle-color: #FF9F0A;">
+                <div class="bundle-category">Reality Testing</div>
+                <div class="card-icon-row"><svg class="icon-card" style="color:#FF9F0A"><use href="#icon-flask"/></svg><div class="bundle-name">Reality Check</div></div>
+                <div class="bundle-pitch">Closes the gap between "tests pass" and "actually works in deployment."</div>
+            </div>
+            <div class="bundle-card" style="--bundle-color: #64D2FF;">
+                <div class="bundle-category">Observability</div>
+                <div class="card-icon-row"><svg class="icon-card" style="color:#64D2FF"><use href="#icon-network"/></svg><div class="bundle-name">Context Intelligence</div></div>
+                <div class="bundle-pitch">Every prompt, tool call, and decision as queryable events &mdash; forensic analysis for AI.</div>
+            </div>
+            <div class="bundle-card" style="--bundle-color: #FFD60A;">
+                <div class="bundle-category">Methodology</div>
+                <div class="card-icon-row"><svg class="icon-card" style="color:#FFD60A"><use href="#icon-lightning"/></svg><div class="bundle-name">Superpowers</div></div>
+                <div class="bundle-pitch">Battle-tested design-first + TDD patterns imported from a well-known open-source project.</div>
+            </div>
+            <div class="bundle-card" style="--bundle-color: #BF5AF2;">
+                <div class="bundle-category">Runtime Control</div>
+                <div class="card-icon-row"><svg class="icon-card" style="color:#BF5AF2"><use href="#icon-sliders"/></svg><div class="bundle-name">Modes</div></div>
+                <div class="bundle-pitch"><code>/plan</code>, <code>/explore</code>, <code>/careful</code> &mdash; flip behavior per-session without config changes.</div>
+            </div>
+            <div class="bundle-card" style="--bundle-color: #30D158;">
+                <div class="bundle-category">Design</div>
+                <div class="card-icon-row"><svg class="icon-card" style="color:#30D158"><use href="#icon-target"/></svg><div class="bundle-name">Systems Design</div></div>
+                <div class="bundle-pitch">Structured 8-phase architectural exploration with tradeoff analysis.</div>
+            </div>
+            <div class="bundle-card" style="--bundle-color: #FF375F;">
+                <div class="bundle-category">Testing</div>
+                <div class="card-icon-row"><svg class="icon-card" style="color:#FF375F"><use href="#icon-globe"/></svg><div class="bundle-name">Digital Twin Universe</div></div>
+                <div class="bundle-pitch">Spawn isolated deployment environments on demand for realistic end-to-end testing.</div>
+            </div>
+        </div>
+        <div class="small-text">&hellip;and dozens more. Ship your expertise as a bundle.</div>
+    </div>
+
+    <!-- Slide 9: Getting Started + Vision -->
+    <div class="slide" data-notes="Bring it back to something actionable. Two verified commands: `amplifier bundle add` to pull in a bundle, `amplifier run --bundle` to start a session against it directly. Point people to the tutorial for the full install path rather than reciting install steps from memory. Briefly gesture at where this is headed: the same principles — small kernel, composable modules, observable events — scale from a single local session to teams sharing bundles across an organization. ~3 minutes.">
+        <div class="section-label">Try It</div>
+        <h2 class="medium-headline">Start with foundation, compose your capabilities</h2>
+        <div class="diagram">
+            <div class="diagram-row">
+                <div class="diagram-box"><div class="diagram-box-content">Install</div><div class="diagram-box-sub">tutorial walks through setup</div></div>
+                <div class="diagram-arrow">&rarr;</div>
+                <div class="diagram-box"><div class="diagram-box-content">Add a bundle</div><div class="diagram-box-sub">foundation + your choice</div></div>
+                <div class="diagram-arrow">&rarr;</div>
+                <div class="diagram-box highlight"><div class="diagram-box-content">Start a session</div><div class="diagram-box-sub">run against it</div></div>
+            </div>
+        </div>
+        <div class="code-block"><span class="code-comment"># Add a bundle to your setup</span>
+amplifier bundle add &lt;bundle-source&gt;
+
+<span class="code-comment"># Or run directly against one</span>
+amplifier run --bundle &lt;bundle-source&gt;</div>
+        <p class="card-text mt-sm">Same principles at every scale &mdash; small kernel, composable modules, observable events &mdash; from a single local session to bundles shared across a team.</p>
+    </div>
+
+    <!-- Slide 10: Resources -->
+    <div class="slide" data-notes="Everything mentioned in this presentation is open-source and available on GitHub. Start with the main amplifier repo for docs and quick-start. The foundation repo is where the built-in agents live. All featured bundles are independently installable via `amplifier bundle add`. Feel free to explore, fork, and contribute &mdash; the bundle ecosystem grows through community contributions.">
+        <div class="section-label">Open Source</div>
+        <h2 class="medium-headline">Resources</h2>
+        <p class="subhead">GitHub repos for everything referenced in this deck</p>
+        <div class="resource-columns">
+            <div>
+                <div class="resource-column-header">Core Framework</div>
+                <div class="resource-list">
+                    <a class="resource-card" href="https://github.com/microsoft/amplifier" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">microsoft/amplifier</div>
+                            <div class="resource-desc">Main entry point + docs</div>
+                        </div>
+                    </a>
+                    <a class="resource-card" href="https://github.com/microsoft/amplifier-core" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">microsoft/amplifier-core</div>
+                            <div class="resource-desc">The kernel (~2,600 lines)</div>
+                        </div>
+                    </a>
+                    <a class="resource-card" href="https://github.com/microsoft/amplifier-foundation" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">microsoft/amplifier-foundation</div>
+                            <div class="resource-desc">Library + foundation agents</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            <div>
+                <div class="resource-column-header">Featured Bundles</div>
+                <div class="resource-list">
+                    <a class="resource-card" href="https://github.com/microsoft/amplifier-bundle-reality-check" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">amplifier-bundle-reality-check</div>
+                            <div class="resource-desc">Deployment-reality testing</div>
+                        </div>
+                    </a>
+                    <a class="resource-card" href="https://github.com/microsoft/amplifier-bundle-context-intelligence" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">amplifier-bundle-context-intelligence</div>
+                            <div class="resource-desc">Queryable session events</div>
+                        </div>
+                    </a>
+                    <a class="resource-card" href="https://github.com/microsoft/amplifier-bundle-superpowers" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">amplifier-bundle-superpowers</div>
+                            <div class="resource-desc">Design-first + TDD methodology</div>
+                        </div>
+                    </a>
+                    <a class="resource-card" href="https://github.com/microsoft/amplifier-bundle-modes" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">amplifier-bundle-modes</div>
+                            <div class="resource-desc">Runtime behavior overlays</div>
+                        </div>
+                    </a>
+                    <a class="resource-card" href="https://github.com/microsoft/amplifier-bundle-systems-design" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">amplifier-bundle-systems-design</div>
+                            <div class="resource-desc">Architectural exploration</div>
+                        </div>
+                    </a>
+                    <a class="resource-card" href="https://github.com/microsoft/amplifier-bundle-digital-twin-universe" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">amplifier-bundle-digital-twin-universe</div>
+                            <div class="resource-desc">Isolated deployment environments</div>
+                        </div>
+                    </a>
+                    <a class="resource-card" href="https://github.com/microsoft/amplifier-bundle-recipes" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">amplifier-bundle-recipes</div>
+                            <div class="resource-desc">Declarative workflow orchestration</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            <div>
+                <div class="resource-column-header">Learn More</div>
+                <div class="resource-list">
+                    <a class="resource-card" href="https://github.com/microsoft/amplifier-foundation/tree/main/agents" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">amplifier-foundation/agents</div>
+                            <div class="resource-desc">The 6 foundation agents live here</div>
+                        </div>
+                    </a>
+                    <a class="resource-card" href="https://github.com/ramparte/amplifier-stories" target="_blank" rel="noopener">
+                        <svg class="icon-resource"><use href="#icon-github"/></svg>
+                        <div>
+                            <div class="resource-repo">ramparte/amplifier-stories</div>
+                            <div class="resource-desc">Source of this deck</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 11: CTA / Close -->
+    <div class="slide center" data-notes="Close with the one-sentence summary: modular, provider-agnostic, observable, and yours to shape. Point to the tutorial and GitHub links as the concrete next step. If there's time, take questions here rather than rushing to end the deck.">
+        <svg class="icon-hero"><use href="#icon-rocket"/></svg>
+        <h2 class="headline mt-md">Build your own</h2>
+        <p class="subhead mt-sm">Modular. Provider-agnostic. Observable. Yours to shape.</p>
+        <div class="small-text mt-xl">
+            <strong>Tutorial:</strong> ramparte.github.io/amplifier-tutorial<br>
+            <strong>GitHub:</strong> github.com/microsoft/amplifier<br><br>
+            <em>Content in this deck draws from the what-is-amplifier, bundles-and-agents, and recipes-workflows decks in this repo, plus current bundle/agent documentation. Data as of July 2026.</em>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav" id="nav"></div>
+    <div class="slide-counter" id="counter"></div>
+    <div class="notes-hint">Press N for speaker notes</div>
+    <div class="notes-panel" id="notesPanel">
+        <div class="notes-label">Speaker Notes</div>
+        <div id="notesContent"></div>
+    </div>
+    <a href="index.html" class="more-stories">More Amplifier Stories</a>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        let currentSlide = 0;
+        let touchStartX = 0;
+        let touchEndX = 0;
+        let notesVisible = false;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+            updateNav();
+            updateNotes();
+        }
+
+        function updateNav() {
+            const nav = document.getElementById('nav');
+            const counter = document.getElementById('counter');
+            nav.innerHTML = '';
+            slides.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.className = 'nav-dot' + (i === currentSlide ? ' active' : '');
+                dot.onclick = (e) => { e.stopPropagation(); showSlide(i); };
+                nav.appendChild(dot);
+            });
+            counter.textContent = `${currentSlide + 1} / ${slides.length}`;
+        }
+
+        function updateNotes() {
+            const content = document.getElementById('notesContent');
+            content.textContent = slides[currentSlide].dataset.notes || '(No notes for this slide.)';
+        }
+
+        function toggleNotes() {
+            notesVisible = !notesVisible;
+            document.getElementById('notesPanel').classList.toggle('visible', notesVisible);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') showSlide(currentSlide + 1);
+            if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+            if (e.key === 'Home') showSlide(0);
+            if (e.key === 'End') showSlide(slides.length - 1);
+            if (e.key === 'n' || e.key === 'N') toggleNotes();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.nav') || e.target.closest('.more-stories') || e.target.closest('.notes-panel')) return;
+            if (e.clientX > window.innerWidth / 2) showSlide(currentSlide + 1);
+            else showSlide(currentSlide - 1);
+        });
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (e.target.closest('.nav') || e.target.closest('.more-stories') || e.target.closest('.notes-panel')) return;
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) showSlide(currentSlide + 1);
+                else showSlide(currentSlide - 1);
+            }
+        }
+
+        updateNav();
+        updateNotes();
+    </script>
+</body>
+</html>
